@@ -21,6 +21,10 @@ const CONFIG={
   recipientNote:'단체와 협의 중',
   operator:'보호자(어머니)',
   team:'제이(Jay)·브랜든 형제',
+  // 크리스마스 선물 추천 — 쿠팡 파트너스 링크(보호자 명의 가입 후 넣기)
+  picks:[
+    // {name:'상품 이름', why:'추천하는 이유 한 줄', url:'https://link.coupang.com/...'}
+  ],
   given:[                // 전달 내역 — 전달할 때마다 한 줄씩 추가
     // {date:'2027-01-15', amount:120000, to:'북부환경정의 중랑천사람들', note:'1차 전달'}
   ]
@@ -71,6 +75,9 @@ h2{font-size:19px;margin-bottom:12px;letter-spacing:-.3px}
 .kit .tx{display:flex;flex-direction:column;justify-content:center;padding:14px}
 .kit ul{margin:8px 0 0 16px;font-size:12px;color:#555}
 .new{position:absolute;top:8px;left:84px;z-index:2;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--pink);color:#fff}
+.xmas{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#C8372B,#9E2A22);color:#fff;font-size:13.5px;line-height:1.5;text-align:center;box-shadow:0 6px 16px rgba(200,55,43,.25)}
+.adnote{font-size:13px;color:#555;background:#F4F1EA;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.pk{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pk:first-child{border-top:0}.pk div{flex:1;min-width:0}.pk b{display:block;font-size:14.5px}.pk span{display:block;font-size:12.5px;color:var(--sub)}.pk a{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--ink);padding:8px 12px;border-radius:999px}
 .steps{counter-reset:s;display:grid;gap:10px}
 .step{display:flex;gap:12px;align-items:flex-start}
 .step:before{counter-increment:s;content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -109,6 +116,7 @@ footer a{color:var(--deep);font-weight:600}
 <header><div class="wrap"><img src="img/icon-192.png" alt=""><b>보호종 지킴이 후원 굿즈</b><a class="app" href="#" id="appLink">앱 열기 ›</a></div></header>
 
 <main class="wrap">
+  <div class="xmas" id="xmas" hidden>🎄 <b>크리스마스 선물로 좋아요</b><br>받는 사람 이름을 넣은 「남생이 지킴이 키트」로 함께 지키는 마음을 선물해 보세요.</div>
   <div class="hero">
     <img class="char" src="img/nami.png" alt="브랜든 캐릭터">
     <div><span class="tag">굿즈로 하는 후원</span></div>
@@ -125,6 +133,15 @@ footer a{color:var(--deep);font-weight:600}
       <div class="promise">판매 수익금(제작비·플랫폼 수수료·세금을 뺀 금액) <b>전액</b>을 <b id="rcp1"></b>에 전달해요. 모인 금액과 전달 내역은 이 페이지에 그대로 공개해요.</div>
     </div>
     <p class="small" id="upd"></p>
+  </section>
+
+  <section id="xpick">
+    <h2>🎄 크리스마스 선물 추천</h2>
+    <div class="card">
+      <p class="adnote"><b>[광고]</b> 이 코너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <div id="picks"></div>
+      <div class="promise" style="margin-top:12px">이 코너로 받은 수수료(세금 뺀 금액)도 <b>전액</b> <b id="rcp4"></b>에 전달하고, 아래 「전달 내역」에 함께 공개해요. 사는 분이 내는 가격은 그대로예요.</div>
+    </div>
   </section>
 
   <section>
@@ -208,13 +225,17 @@ footer a{color:var(--deep);font-weight:600}
   $('pct').textContent='목표의 '+p+'%';$('goal').textContent='목표 '+won(C.goal)+'원';
   setTimeout(()=>{$('bar').style.width=Math.max(p,C.raised?2:0)+'%'},150);
   $('upd').textContent=C.updated.replace(/-/g,'.')+' 기준 · 정산이 끝난 금액만 표시해요';
-  ['rcp1','rcp3'].forEach(i=>$(i).textContent=C.recipient);
+  ['rcp1','rcp3','rcp4'].forEach(i=>$(i).textContent=C.recipient);
+  const pk=$('picks');const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  pk.innerHTML=C.picks.length?C.picks.map(p=>'<div class="pk"><div><b>'+esc(p.name)+'</b><span>'+esc(p.why||'')+'</span></div><a href="'+esc(p.url)+'" target="_blank" rel="noopener sponsored">쿠팡에서 보기 ›</a></div>').join(''):'<div class="empty">추천 상품을 고르는 중이에요. 곧 채워질게요!</div>';
+  if(/from=xmas/.test(location.search))setTimeout(()=>$('xpick').scrollIntoView({behavior:'smooth'}),300);
   $('rcp2').textContent='판매 수익금 전액을 '+C.recipient+'에 전달하고, 날짜와 금액을 아래 「전달 내역」에 공개해요.';
   $('rnote').textContent=C.recipientNote;if(!C.recipientNote)$('rnote').remove();
   $('op').textContent=C.operator;$('team').textContent=C.team;
   ['appLink','appLink2'].forEach(i=>$(i).href=C.appUrl);
   const g=$('given');
   g.innerHTML=C.given.length?'<table><tr><th>날짜</th><th>전달처</th><th class="r">금액</th></tr>'+C.given.map(x=>'<tr><td>'+x.date.replace(/-/g,'.')+'</td><td>'+x.to+(x.note?'<br><span style="font-size:12px;color:#7A7A7A">'+x.note+'</span>':'')+'</td><td class="r">'+won(x.amount)+'원</td></tr>').join('')+'</table>':'<div class="empty">아직 전달 내역이 없어요. 첫 전달 후 이곳에 공개할게요.</div>';
+  const d=new Date(),m=d.getMonth()+1,dd=d.getDate();if((m===12&&dd<=26)||(m===11&&dd>=20)||/from=xmas/.test(location.search))$('xmas').hidden=false;
   const b=$('buy');
   if(C.shopUrl){b.textContent='굿즈 보러 가기 ›';b.href=C.shopUrl;b.target='_blank';b.rel='noopener'}
   else{b.setAttribute('aria-disabled','true')}
